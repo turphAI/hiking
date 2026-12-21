@@ -253,19 +253,10 @@ app.add_url_rule("/hiking/<path:path>", "spa_sub", _serve_spa)
 app.add_url_rule("/<path:path>", "spa_bare", _serve_spa)
 
 
-def _refuse_unsafe_debug(debug: bool, host: str) -> None:
-    """Refuse debug=True on a non-loopback host — Werkzeug's debugger is RCE
-    on a network-reachable bind."""
-    if debug and host not in ("127.0.0.1", "localhost", "::1"):
-        raise SystemExit(
-            "refusing to start: HIKING_DEBUG enables Werkzeug's RCE debugger and "
-            f"HIKING_HOST={host!r} is not loopback. Unset HIKING_DEBUG or bind to 127.0.0.1."
-        )
-
-
 if __name__ == "__main__":
     host = os.environ.get("HIKING_HOST", "127.0.0.1")
     port = int(os.environ.get("HIKING_PORT", "5056"))
     debug = os.environ.get("HIKING_DEBUG", "").lower() in ("1", "true", "yes")
-    _refuse_unsafe_debug(debug, host)
-    app.run(host=host, port=port, debug=debug)
+    # Never serve Werkzeug's interactive debugger (it runs code): `tailscale serve`
+    # proxies the tailnet to this process, so a loopback bind doesn't keep it local.
+    app.run(host=host, port=port, debug=debug, use_debugger=False)
