@@ -229,12 +229,13 @@
       "id": "dep-npm-minimatch",
       "severity": "medium",
       "area": "security",
-      "status": "open",
+      "status": "resolved",
       "headline": "npm dependency minimatch 7.0.0 - 11.0.7 has a moderate advisory \u2014 minimatch has potential denial of service via globparts amplification.",
       "location": "frontend/package.json",
       "first_seen": "2026-11-01",
-      "resolved_at": null,
-      "detail_url": null
+      "resolved_at": "2026-12-21",
+      "detail_url": null,
+      "resolved_by": "verifier"
     },
     {
       "id": "sweep-first-changed-file-path-truncated",
