@@ -65,6 +65,7 @@ def init_db():
             notes       TEXT,
             created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE INDEX IF NOT EXISTS idx_hikes_peak_id ON hikes(peak_id);
         """)
         _run_migrations(conn)
         conn.commit()
