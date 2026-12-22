@@ -159,7 +159,8 @@ def run_review(repo: Path, scope_files: list[str] | None = None) -> list[dict] |
 
 
 def _git(repo: Path, *args: str, timeout: int = 20) -> str | None:
-    """Best-effort git: stripped stdout, or None on any failure / non-zero exit."""
+    """Best-effort git: stdout with trailing whitespace removed (leading is kept:
+    it is a status column in `--porcelain`), or None on any failure."""
     try:
         proc = subprocess.run(
             ["git", "-C", str(repo), *args],
@@ -167,7 +168,7 @@ def _git(repo: Path, *args: str, timeout: int = 20) -> str | None:
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
-    return proc.stdout.strip() if proc.returncode == 0 else None
+    return proc.stdout.rstrip() if proc.returncode == 0 else None
 
 
 def changed_files_all(repo: Path) -> set[str]:

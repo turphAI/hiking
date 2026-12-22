@@ -63,7 +63,7 @@ def run():
                 )
                 updated += 1
             else:
-                conn.execute(
+                cur = conn.execute(
                     """
                     INSERT INTO peaks (
                         range, name, elevation_ft, trail_length_mi, elevation_gain_ft,
@@ -73,6 +73,7 @@ def run():
                     """,
                     (p["range"], p["name"], *values),
                 )
+                peak_ids[key] = cur.lastrowid     # a repeated name updates this row
                 added += 1
 
         removed = kept = 0

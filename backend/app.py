@@ -14,6 +14,7 @@ from datetime import date
 from pathlib import Path
 
 from flask import Flask, jsonify, redirect, request, send_from_directory
+from werkzeug.security import safe_join
 
 import db
 import weather as weather_svc
@@ -231,8 +232,9 @@ def hiking_redirect():
 
 def _serve_spa(path=""):
     if path:
-        candidate = STATIC_DIR / path
-        if candidate.is_file():
+        # safe_join first: a path that climbs out of static/ is never looked at.
+        candidate = safe_join(str(STATIC_DIR), path)
+        if candidate and os.path.isfile(candidate):
             return send_from_directory(str(STATIC_DIR), path)
     index_path = STATIC_DIR / "index.html"
     if index_path.is_file():
