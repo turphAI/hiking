@@ -1,8 +1,8 @@
 """Weather lookups via Open-Meteo — free, no API key.
 
 Two endpoints depending on how far the date is from today:
-- Forecast endpoint (covers today + a `past_days` window + future) for
-  recent/upcoming dates.
+- Forecast endpoint (takes start/end dates in the recent past and near
+  future) for recent/upcoming dates.
 - Archive endpoint (ERA5 reanalysis) for anything further in the past —
   covers the historical-by-date case (logging a hike after the fact).
 
@@ -92,7 +92,6 @@ def get_weather(lat: float, lon: float, date_str: str) -> dict:
                     "timezone": "auto",
                     "start_date": date_str,
                     "end_date": date_str,
-                    "past_days": min(92, max(0, (today - target).days)),
                 },
                 timeout=8,
             )
