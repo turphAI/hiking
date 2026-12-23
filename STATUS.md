@@ -68,24 +68,44 @@ The app on the mini behaves as described above.
   is on disk; the sweep's code-health reviewer runs against a copy rather than
   the live repo; the sweep writes its plain-language line from the start.
 
+## Since then (as of 2026-12-23)
+
+Still no user-facing feature work. The code-health backlog listed as open on
+2026-11-25 is now cleared; `ops/findings.json` marks every item resolved.
+
+- **Debug mode can't expose the debugger any more** (`33d5e88`). The app
+  never serves the Werkzeug debugger, so the proxy-unaware loopback guard no
+  longer matters.
+- **Weather auto-fill works for recent and future dates** (`85791ce`). The
+  lookup used to send a past-days window together with explicit dates, which
+  Open-Meteo rejects, so hikes from the last few days got an error.
+- **Smaller fixes in `85791ce`:** the SPA fallback route now does a safe join
+  before checking whether a static file exists, so it can't be used to probe
+  for files. Seed sync no longer duplicates a peak whose name repeats in the
+  seed file. The sweep no longer cuts the first character off the first
+  changed file's path.
+- `hikes.peak_id` is indexed (`485f051`).
+- Dependency fixer bumped cross-spawn, terser, semver and vite. minimatch was
+  cleared by overriding `glob` to `^14.0.9` in `frontend/package.json`
+  (`8902dea`). That override may also clear the parked glob advisory. The
+  ledger still lists it as parked, so let the next sweep settle it.
+
 ## Open
 
 - Generate real PWA icon PNGs — currently only an SVG favicon; the manifest
   uses it as the sole icon (`sizes: "any"`), which works but isn't the usual
   192/512 raster set the rest of the suite ships. **Still open** — confirmed
-  2026-11-25, `frontend/public/` holds only `favicon.svg`.
+  2026-12-23, `frontend/public/` holds only `favicon.svg`.
 - Backfill the 6 trailhead / 2 summit coordinates that no source could verify
   (see `backend/data/SOURCES.md`) if/when a better source turns up. **Still
   open** — confirmed 2026-10-24 against `seed_peaks.json`.
 - Merge & pull [turphOps#95](https://github.com/turphOS/turphOps/pull/95) on
   the mini so the coherence auditor actually watches `com.turph.hiking-ops`.
   Status not verifiable from inside this repo — check it there.
-- Code-health findings are still open — as of 2026-11-25 these include a
-  debug-mode guard that doesn't account for the tailnet proxy (high), a
-  file-existence oracle in the SPA fallback route, a seed-sync duplicate-peak
-  edge case, a missing `hikes.peak_id` index, and a minimatch advisory. The
-  single-threaded-server finding was resolved 2026-11-01. `ops/findings.json`,
-  not this list, is the live view.
+- Code-health: as of 2026-12-23, no code findings are open. Two npm
+  advisories (deepmerge, glob) are parked pending a human call on a
+  semver-major vite-plugin-pwa upgrade. `ops/findings.json`, not this list, is
+  the live view.
 
 ## Fast-follows (not blocking v1)
 
